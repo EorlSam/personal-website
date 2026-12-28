@@ -1,100 +1,56 @@
-import { motion } from 'framer-motion';
-import content from '../content.json';
+import { useEffect, useState } from 'react'
+import { ArrowDown, MapPin } from 'lucide-react'
+import { about, hero } from '../content.json'
+import Orrery from './Orrery'
+import coast from '../assets/coast.webp'
+import portrait from '../assets/coast-portrait.webp'
 
-const Hero = () => {
-    const { name, title, intro } = content.hero;
+const localTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: about.timeZone,
+  hour: '2-digit',
+  minute: '2-digit',
+})
 
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.3,
-                delayChildren: 0.5,
-            },
-        },
-    };
+function Location() {
+  const [now, setNow] = useState(() => new Date())
 
-    const itemVariants = {
-        hidden: { opacity: 0, y: 20 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            transition: {
-                duration: 0.8,
-                ease: [0.6, -0.05, 0.01, 0.99],
-            },
-        },
-    };
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10000)
+    return () => clearInterval(timer)
+  }, [])
 
-    return (
-        <section style={{
-            minHeight: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            textAlign: 'center',
-            padding: 'var(--spacing-md)',
-            position: 'relative',
-            overflow: 'hidden'
-        }}>
-            <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                style={{ zIndex: 1 }}
-            >
-                <motion.h1
-                    variants={itemVariants}
-                    style={{
-                        fontSize: 'clamp(2.5rem, 8vw, 6rem)',
-                        marginBottom: 'var(--spacing-sm)',
-                        textShadow: '0 0 20px rgba(197, 160, 89, 0.3)'
-                    }}
-                >
-                    {name}
-                </motion.h1>
-                <motion.h2
-                    variants={itemVariants}
-                    style={{
-                        fontSize: 'clamp(1.2rem, 4vw, 2rem)',
-                        color: 'var(--color-gold-dim)',
-                        marginBottom: 'var(--spacing-lg)',
-                        fontFamily: 'var(--font-body)',
-                        fontStyle: 'italic',
-                        fontWeight: 400
-                    }}
-                >
-                    {title}
-                </motion.h2>
-                <motion.p
-                    variants={itemVariants}
-                    style={{
-                        maxWidth: '600px',
-                        margin: '0 auto',
-                        fontSize: '1.1rem',
-                        color: 'var(--color-text-muted)'
-                    }}
-                >
-                    {intro}
-                </motion.p>
-            </motion.div>
+  return (
+    <p className="location">
+      <MapPin size={16} aria-hidden="true" />
+      {about.location}
+      <time dateTime={now.toISOString()}>{localTime.format(now)}</time>
+    </p>
+  )
+}
 
-            {/* Decorative background element */}
-            <div style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: '60vw',
-                height: '60vw',
-                background: 'radial-gradient(circle, rgba(74, 4, 4, 0.1) 0%, transparent 70%)',
-                pointerEvents: 'none',
-                zIndex: 0
-            }} />
-        </section>
-    );
-};
+export default function Hero() {
+  const [first, ...last] = hero.name.split(' ')
 
-export default Hero;
+  return (
+    <section className="hero" aria-labelledby="name">
+      <picture>
+        <source media="(max-width: 800px), (max-aspect-ratio: 9/10)" srcSet={portrait} />
+        <img className="coast" src={coast} width="1774" height="887" fetchPriority="high" alt="" />
+      </picture>
+      <div className="stars" aria-hidden="true" />
+      <div className="hero-inner wrap">
+        <div className="hero-copy">
+          <p className="eyebrow">{hero.title}</p>
+          <h1 id="name">{first} <em>{last.join(' ')}</em></h1>
+          <p className="intro">{hero.intro}</p>
+          <a className="explore" href="#about">
+            <span className="arrow-circle"><ArrowDown size={19} aria-hidden="true" /></span>
+            More about me
+          </a>
+        </div>
+        <Orrery />
+        <Location />
+      </div>
+    </section>
+  )
+}

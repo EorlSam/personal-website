@@ -1,55 +1,42 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef } from 'react'
 
-const CustomCursor = () => {
-    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-    const [isClicking, setIsClicking] = useState(false);
+export default function CustomCursor() {
+  const cursor = useRef(null)
 
-    useEffect(() => {
-        const updateMousePosition = (e) => {
-            setMousePosition({ x: e.clientX, y: e.clientY });
-        };
+  useEffect(() => {
+    const dot = cursor.current
+    const enabled = window.matchMedia(
+      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)'
+    )
 
-        const handleMouseDown = () => setIsClicking(true);
-        const handleMouseUp = () => setIsClicking(false);
+    function hide() {
+      dot.hidden = true
+    }
 
-        window.addEventListener('mousemove', updateMousePosition);
-        window.addEventListener('mousedown', handleMouseDown);
-        window.addEventListener('mouseup', handleMouseUp);
+    function onMediaChange() {
+      if (!enabled.matches) hide()
+    }
 
-        return () => {
-            window.removeEventListener('mousemove', updateMousePosition);
-            window.removeEventListener('mousedown', handleMouseDown);
-            window.removeEventListener('mouseup', handleMouseUp);
-        };
-    }, []);
+    function move(event) {
+      if (!enabled.matches || event.pointerType !== 'mouse') {
+        hide()
+        return
+      }
+      dot.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`
+      dot.hidden = false
+    }
 
-    return (
-        <motion.div
-            style={{
-                position: 'fixed',
-                top: 0,
-                left: 0,
-                width: '16px',
-                height: '16px',
-                borderRadius: '50%',
-                backgroundColor: 'white',
-                mixBlendMode: 'difference',
-                pointerEvents: 'none',
-                zIndex: 9999,
-                x: mousePosition.x - 8, // Center the cursor
-                y: mousePosition.y - 8, // Center the cursor
-            }}
-            animate={{
-                scale: isClicking ? 0.8 : 1,
-            }}
-            transition={{
-                type: 'spring',
-                stiffness: 500,
-                damping: 28,
-            }}
-        />
-    );
-};
+    window.addEventListener('pointermove', move)
+    document.documentElement.addEventListener('pointerleave', hide)
+    window.addEventListener('blur', hide)
+    enabled.addEventListener('change', onMediaChange)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      document.documentElement.removeEventListener('pointerleave', hide)
+      window.removeEventListener('blur', hide)
+      enabled.removeEventListener('change', onMediaChange)
+    }
+  }, [])
 
-export default CustomCursor;
+  return <div className="cursor" ref={cursor} aria-hidden="true" hidden />
+}

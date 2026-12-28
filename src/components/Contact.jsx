@@ -1,47 +1,58 @@
-import { motion } from 'framer-motion';
-import content from '../content.json';
-import { Mail, Github, Linkedin } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react'
+import { contact, hero } from '../content.json'
 
-const Contact = () => {
-    const { email, github, linkedin } = content.contact;
+function Email() {
+  const [feedback, setFeedback] = useState('')
+  const timeout = useRef()
+  const address = useRef(null)
 
-    return (
-        <footer style={{
-            padding: 'var(--spacing-xl) var(--spacing-md)',
-            textAlign: 'center',
-            borderTop: '1px solid rgba(255,255,255,0.1)',
-            marginTop: 'var(--spacing-xl)'
-        }}>
-            <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true }}
-            >
-                <h2 style={{ marginBottom: 'var(--spacing-md)' }}>Connect</h2>
+  useEffect(() => () => clearTimeout(timeout.current), [])
 
-                <div style={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    gap: 'var(--spacing-md)',
-                    marginBottom: 'var(--spacing-lg)'
-                }}>
-                    <a href={`mailto:${email}`} aria-label="Email">
-                        <Mail size={24} />
-                    </a>
-                    <a href={github} target="_blank" rel="noopener noreferrer" aria-label="Github">
-                        <Github size={24} />
-                    </a>
-                    <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                        <Linkedin size={24} />
-                    </a>
-                </div>
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(contact.email)
+      setFeedback('Copied')
+    } catch {
+      window.getSelection()?.selectAllChildren(address.current)
+      setFeedback('Select and copy the address')
+    }
+    clearTimeout(timeout.current)
+    timeout.current = setTimeout(() => setFeedback(''), 3000)
+  }
 
-                <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
-                    © {new Date().getFullYear()} Samuel Fernandez Toledo. All rights reserved.
-                </p>
-            </motion.div>
-        </footer>
-    );
-};
+  return (
+    <div className="email">
+      <a href={'mailto:' + contact.email} ref={address}>{contact.email}</a>
+      <button type="button" aria-label="Copy email address" onClick={copyEmail}>
+        {feedback === 'Copied' ? <Check size={19} /> : <Copy size={18} />}
+      </button>
+      <span className="copy-feedback" role="status">{feedback}</span>
+    </div>
+  )
+}
 
-export default Contact;
+export default function Contact() {
+  return (
+    <footer id="contact" aria-labelledby="contact-title">
+      <div className="wrap">
+        <div className="contact-content">
+          <h2 id="contact-title">Get in <em>touch</em></h2>
+          <Email />
+          <div className="social">
+            <a href={contact.github} target="_blank" rel="noopener noreferrer">
+              GitHub <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+            <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+              LinkedIn <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+        <div className="colophon">
+          <p>© {new Date().getFullYear()} {hero.name}</p>
+          <a href="#top">Back to top <ArrowUp size={16} aria-hidden="true" /></a>
+        </div>
+      </div>
+    </footer>
+  )
+}

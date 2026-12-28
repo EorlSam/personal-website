@@ -1,39 +1,35 @@
 {
   "hero": {
     "name": "Samuel Fernandez Toledo",
-    "shortName": "Samuel Fernandez",
     "title": "Computer Engineering Student",
     "intro": "Exploring the intersection of technology, meaning, and the human mind."
   },
   "about": {
-    "bio": "Born in the winter of 2005, I am a curious builder of digital systems and ideas. Currently studying Computer Engineering at the University of Malaga, I enjoy combining the structured logic of code with questions about human experience, belief, and identity.",
-    "birthDate": "2005-12-31",
-    "location": "Malaga, Spain"
+    "location": "Málaga, Spain",
+    "timeZone": "Europe/Madrid",
+    "bio": [
+      "I was born in the winter of 2005. Today, I study Computer Engineering at the University of Málaga.",
+      "I like building software and figuring out how a system works, piece by piece. That curiosity follows me away from the screen, too. How do we form beliefs? What gives us a sense of who we are?"
+    ]
   },
   "interests": [
     {
+      "id": "technology",
       "category": "Technology",
-      "items": [
-        "Software Engineering",
-        "Machine Learning",
-        "Data Science"
-      ]
+      "description": "I’m interested in how we turn a problem into software, and how a computer can learn to spot patterns in data.",
+      "items": ["Software Engineering", "Machine Learning", "Data Science"]
     },
     {
+      "id": "spirituality",
       "category": "Spirituality",
-      "items": [
-        "Christian Mysticism",
-        "Esoteric Philosophy",
-        "Theology"
-      ]
+      "description": "I’m drawn to the way mystics use symbols and stories to describe experiences that are hard to put into words.",
+      "items": ["Christian Mysticism", "Esoteric Philosophy", "Theology"]
     },
     {
+      "id": "psychology",
       "category": "Psychology",
-      "items": [
-        "Jungian Psychology",
-        "Human Consciousness",
-        "Archetypes"
-      ]
+      "description": "I keep coming back to Jung’s idea of archetypes. Why do the same figures appear in so many of our dreams and stories?",
+      "items": ["Jungian Psychology", "Human Consciousness", "Archetypes"]
     }
   ],
   "contact": {

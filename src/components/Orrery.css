@@ -1,0 +1,107 @@
+.orrery {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: min(42vw, 67svh, 42rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--gold);
+  background: radial-gradient(closest-side, #d6a96020, #b8813320 51%, transparent 90%);
+  isolation: isolate;
+}
+
+.orrery > * {
+  position: absolute;
+}
+
+.dial {
+  width: 100%;
+  overflow: visible;
+  transition: transform 1.4s var(--ease);
+}
+
+.seal {
+  display: grid;
+  width: 70%;
+  place-items: center;
+  border-radius: 50%;
+  opacity: .29;
+  transition: opacity .65s;
+}
+
+.seal img {
+  width: 100%;
+  clip-path: circle(44.6% at 49.5% 50%);
+  filter: sepia(.65) brightness(.87);
+}
+
+.moon {
+  width: 50%;
+  border-radius: 50%;
+  clip-path: circle(46% at 49.4% 49.8%);
+  transition: opacity .6s, transform 1.25s var(--ease);
+}
+
+.orrery-label {
+  top: 91%;
+  padding: .5rem .85rem;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 5px var(--ink), 0 1px 12px var(--ink);
+  color: var(--ivory);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .25s, transform .25s;
+}
+
+.orrery:focus-visible .orrery-label {
+  transform: none;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .orrery:hover .orrery-label {
+    transform: none;
+    opacity: 1;
+  }
+
+  .orrery:hover .dial {
+    transform: rotate(12deg);
+  }
+
+  .orrery:hover .seal {
+    opacity: .75;
+  }
+}
+
+.orrery.revealed .seal {
+  opacity: 1;
+}
+
+.orrery.revealed .moon {
+  transform: scale(.7) rotate(-25deg);
+  opacity: 0;
+}
+
+.orrery.revealed .dial {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .seal img {
+    animation: orbit 240s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orrery .seal,
+  .orrery .dial {
+    transform: none !important;
+  }
+}
+
+@keyframes orbit {
+  to { transform: rotate(1turn); }
+}
